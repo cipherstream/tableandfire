@@ -1,0 +1,16 @@
+---
+import NoteList from "../../components/NoteList.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getNotes } from "../../utils/notes";
+
+const notes = await getNotes();
+---
+
+<BaseLayout title="Notes" description="Linked notes, one idea each.">
+  <div class="wrap">
+    <PageHeader eyebrow="Zettelkasten" title="Notes" lede="One idea each, linked to each other." />
+    {notes.length === 0 && <p class="lede">No notes yet.</p>}
+    <NoteList notes={notes} />
+  </div>
+</BaseLayout>

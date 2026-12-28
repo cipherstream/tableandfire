@@ -1,0 +1,36 @@
+---
+import type { GetStaticPaths } from "astro";
+import { render } from "astro:content";
+
+import "../../styles/prose.css";
+
+import Backlinks from "../../components/Backlinks.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getNotes, type Note } from "../../utils/notes";
+
+export const getStaticPaths = (async () =>
+  (await getNotes()).map((note) => ({
+    params: { slug: note.id },
+    props: { note },
+  }))) satisfies GetStaticPaths;
+
+interface Props { note: Note }
+const { note } = Astro.props;
+const { Content } = await render(note);
+---
+
+<BaseLayout title={note.data.title}>
+  <article class="wrap note">
+    <PageHeader eyebrow="Note" title={note.data.title} />
+    <div class="prose note__body">
+      <Content />
+      <Backlinks url={`/notes/${note.id}/`} />
+      {note.data.tags.length > 0 && <p class="label">{note.data.tags.map((t) => `#${t}`).join("  ")}</p>}
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .note__body { max-width: var(--width-prose); padding-top: var(--space-8); }
+</style>
