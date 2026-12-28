@@ -3,6 +3,8 @@
 Source for https://tableandfire.com. Write in Obsidian, push to GitHub, Cloudflare rebuilds the site.
 Astro 7 with the Sumi theme. The home page is a still life of lanterns and books
 (`src/components/LanternHero.astro`). The Latin line under the title, and its English, are in `src/config.ts`.
+The site is set in EB Garamond, with Cinzel for headings, menu and labels. On the home page embers rise from the title and the Latin burns into
+English on hover or tap (`src/components/HeroEffects.astro`).
 
 ## Publish from your Mac
 
