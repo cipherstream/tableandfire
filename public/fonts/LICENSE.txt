@@ -10,6 +10,14 @@ License, Version 1.1, the full text of which is reproduced below.
     with Reserved Font Name 'JetBrains Mono'.
     https://github.com/JetBrains/JetBrainsMono
 
+  cinzel-*.woff2
+    Cinzel — Copyright 2020 The Cinzel Project Authors.
+    https://github.com/NDISCOVER/Cinzel
+
+  eb-garamond-*.woff2
+    EB Garamond — Copyright 2017 The EB Garamond Project Authors.
+    https://github.com/octaviopardo/EBGaramond12
+
 Each file is the Latin / Latin Extended subset produced by the Google Fonts
 API. Replacing or removing them is fine; see src/styles/fonts.css.
 
