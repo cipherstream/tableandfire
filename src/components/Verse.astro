@@ -1,0 +1,130 @@
+---
+// The site's Latin line. English appears on mouseover, keyboard focus or tap.
+import { VERSE } from "../config";
+
+interface Props {
+  id: string;
+  /** Open above the line, for use at the foot of the page. */
+  up?: boolean;
+}
+
+const { id, up = false } = Astro.props;
+---
+
+<span class:list={["verse", { "verse--up": up }]}>
+  <button type="button" class="verse__line" aria-describedby={id}>
+    <span lang="la">{VERSE.latin}</span> — {VERSE.reference}
+  </button>
+  <span class="verse__english" id={id} role="tooltip">
+    {VERSE.english}
+    <small>{VERSE.translation}</small>
+  </span>
+</span>
+
+<script>
+  const verses = document.querySelectorAll<HTMLElement>(".verse");
+
+  verses.forEach((verse) => {
+    const button = verse.querySelector("button")!;
+    button.addEventListener("click", () => {
+      verse.toggleAttribute("data-open");
+      verse.removeAttribute("data-closed");
+    });
+    // A dismissed verse can be opened again once the pointer or focus leaves.
+    verse.addEventListener("pointerleave", () => verse.removeAttribute("data-closed"));
+    verse.addEventListener("focusout", () => {
+      verse.removeAttribute("data-open");
+      verse.removeAttribute("data-closed");
+    });
+  });
+
+  document.addEventListener("pointerdown", (event) => {
+    verses.forEach((verse) => {
+      if (!verse.contains(event.target as Node)) verse.removeAttribute("data-open");
+    });
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    verses.forEach((verse) => {
+      verse.removeAttribute("data-open");
+      verse.setAttribute("data-closed", "");
+    });
+  });
+</script>
+
+<style>
+  .verse {
+    position: relative;
+    display: block;
+    text-align: center;
+  }
+
+  .verse__line {
+    padding: 0;
+    font-style: italic;
+    line-height: var(--leading-snug);
+    text-wrap: balance;
+    cursor: help;
+  }
+
+  .verse__english {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + var(--space-2));
+    left: 50%;
+    width: min(26rem, 88vw);
+    padding: var(--space-4);
+    transform: translateX(-50%);
+    border: var(--rule-width) solid rgba(233, 226, 210, 0.28);
+    border-radius: var(--radius);
+    background: #14120e;
+    color: #e9e2d2;
+    font-family: var(--font-serif);
+    font-size: var(--text-base);
+    font-style: normal;
+    line-height: var(--leading-snug);
+    text-align: center;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity var(--duration-base), visibility var(--duration-base);
+  }
+
+  .verse--up .verse__english {
+    top: auto;
+    bottom: calc(100% + var(--space-2));
+  }
+
+  /* Bridges the gap so the pointer can move onto the English. */
+  .verse__english::before {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--space-3)) 0;
+    z-index: -1;
+  }
+
+  .verse__english small {
+    display: block;
+    margin-top: var(--space-2);
+    font-size: var(--text-xs);
+    opacity: 0.65;
+  }
+
+  @media (hover: hover) {
+    .verse:hover .verse__english {
+      visibility: visible;
+      opacity: 1;
+    }
+  }
+
+  .verse:has(:focus-visible) .verse__english,
+  .verse[data-open] .verse__english {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .verse[data-closed] .verse__english {
+    visibility: hidden;
+    opacity: 0;
+  }
+</style>

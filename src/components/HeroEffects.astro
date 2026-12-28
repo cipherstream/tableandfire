@@ -1,0 +1,308 @@
+---
+// Home hero effects: a warm title glow with embers, and the Latin line burning into English on hover, focus or tap.
+import { VERSE } from "../config";
+
+const latin = `${VERSE.latin} — ${VERSE.reference}`;
+const english = `${VERSE.english} — ${VERSE.reference}`;
+---
+
+<div class="burn-host" hidden>
+  <button
+    type="button"
+    class="burn"
+    aria-label={`${latin}. In English, ${VERSE.translation}: ${VERSE.english}`}
+  >
+    <span class="burn__latin" lang="la" aria-hidden="true">{latin}</span>
+    <span class="burn__english" aria-hidden="true">{english}</span>
+    <canvas aria-hidden="true"></canvas>
+  </button>
+</div>
+
+<script>
+  const hero = document.querySelector<HTMLElement>(".lantern")!;
+  const title = document.querySelector<HTMLElement>(".lantern__title")!;
+  const host = document.querySelector<HTMLElement>(".burn-host")!;
+  const burn = host.querySelector<HTMLButtonElement>(".burn")!;
+  const latin = burn.querySelector<HTMLElement>(".burn__latin")!;
+  const english = burn.querySelector<HTMLElement>(".burn__english")!;
+  const canvas = burn.querySelector("canvas")!;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const small = matchMedia("(max-width: 640px)");
+  const dpr = () => Math.min(devicePixelRatio || 1, 2);
+
+  // The burning line replaces the plain verse, which stays for readers without JavaScript.
+  const slot = document.querySelector<HTMLElement>(".lantern__verse")!;
+  slot.querySelector<HTMLElement>(".verse")!.style.display = "none";
+  slot.appendChild(burn);
+
+  /* ---- text drawn exactly where the browser lays it out ------------- */
+  const drawText = (g: CanvasRenderingContext2D, el: HTMLElement, origin: DOMRect, byLetter = false) => {
+    const style = getComputedStyle(el);
+    g.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    g.textBaseline = "middle";
+    const node = el.firstChild as Text;
+    const range = document.createRange();
+    for (const match of node.data.matchAll(byLetter ? /\S/g : /\S+/g)) {
+      range.setStart(node, match.index!);
+      range.setEnd(node, match.index! + match[0].length);
+      const r = range.getBoundingClientRect();
+      const word = style.textTransform === "uppercase" ? match[0].toUpperCase() : match[0];
+      g.fillText(word, r.left - origin.left, r.top - origin.top + r.height / 2);
+    }
+  };
+
+  /* ---- burn ---------------------------------------------------------- */
+  let a: Uint8ClampedArray, b: Uint8ClampedArray, field: Float32Array, out: ImageData;
+  let progress = 0;
+  let target = 0;
+  let burning = 0;
+  let last = 0;
+  let sparks: { x: number; y: number; vx: number; vy: number; life: number; age: number }[] = [];
+  const PAD = 24;
+
+  const prepare = () => {
+    const box = burn.getBoundingClientRect();
+    const s = dpr();
+    canvas.width = Math.round((box.width + PAD * 2) * s);
+    canvas.height = Math.round((box.height + PAD * 2) * s);
+    canvas.style.width = `${box.width + PAD * 2}px`;
+    canvas.style.height = `${box.height + PAD * 2}px`;
+    const origin = new DOMRect(box.left - PAD, box.top - PAD);
+    const render = (el: HTMLElement) => {
+      ctx.setTransform(s, 0, 0, s, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#e6dcc4";
+      drawText(ctx, el, origin);
+      return ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    };
+    a = render(latin);
+    b = render(english);
+    out = ctx.createImageData(canvas.width, canvas.height);
+
+    // Burn order: left to right, broken up by two scales of smooth noise.
+    const noise = (cell: number) => {
+      const cols = Math.ceil(canvas.width / cell) + 2;
+      const grid = Array.from({ length: cols * (Math.ceil(canvas.height / cell) + 2) }, Math.random);
+      return (x: number, y: number) => {
+        const gx = x / cell, gy = y / cell, i = gx | 0, j = gy | 0;
+        const fx = gx - i, fy = gy - j, k = j * cols + i;
+        const top = grid[k] + (grid[k + 1] - grid[k]) * fx;
+        const low = grid[k + cols] + (grid[k + cols + 1] - grid[k + cols]) * fx;
+        return top + (low - top) * fy;
+      };
+    };
+    const coarse = noise(26 * s);
+    const fine = noise(6 * s);
+    field = new Float32Array(canvas.width * canvas.height);
+    for (let y = 0; y < canvas.height; y++)
+      for (let x = 0; x < canvas.width; x++)
+        field[y * canvas.width + x] = (0.5 * x) / canvas.width + 0.35 * coarse(x, y) + 0.15 * fine(x, y);
+  };
+
+  const paint = () => {
+    const d = out.data;
+    const edge = 0.06;
+    // Two passes, so the two languages never sit on top of each other:
+    // the old words burn away first, then the new ones burn in.
+    const first = progress < 0.5;
+    const p = -edge + (first ? progress * 2 : progress * 2 - 1) * (1 + edge * 2);
+    const moving = progress > 0 && progress < 1;
+    const s = dpr();
+    for (let n = 0; n < field.length; n++) {
+      const i = n * 4;
+      const t = field[n] - p;
+      const src = first ? a : b;
+      const shown = first ? t > 0 : t <= 0;
+      let alpha = shown || (moving && Math.abs(t) < edge) ? src[i + 3] : 0;
+      let r = 230, g = 220, bl = 196;
+      if (moving && t > -edge && t < edge) {
+        const heat = 1 - Math.abs(t) / edge;
+        r = 255;
+        g = 110 + 130 * heat * heat;
+        bl = 30 + 90 * heat * heat * heat;
+        if (src[i + 3] > 120 && Math.random() < 0.0006)
+          sparks.push({
+            x: (n % canvas.width) / s, y: ((n / canvas.width) | 0) / s,
+            vx: (Math.random() - 0.5) * 14, vy: -12 - Math.random() * 26,
+            age: 0, life: 0.4 + Math.random() * 0.6,
+          });
+      }
+      d[i] = r; d[i + 1] = g; d[i + 2] = bl; d[i + 3] = alpha;
+    }
+    ctx.putImageData(out, 0, 0);
+  };
+
+  const tick = (ms: number) => {
+    const dt = Math.min((ms - last) / 1000, 0.05);
+    last = ms;
+    progress = Math.max(0, Math.min(1, progress + (target > progress ? dt : -dt) / 1.4));
+    if (Math.abs(target - progress) < 0.001) progress = target;
+    paint();
+    ctx.setTransform(dpr(), 0, 0, dpr(), 0, 0);
+    sparks = sparks.filter((k) => (k.age += dt) < k.life);
+    for (const k of sparks) {
+      k.x += k.vx * dt;
+      k.y += k.vy * dt;
+      ctx.fillStyle = `rgba(255,${150 + Math.round(80 * (1 - k.age / k.life))},60,${1 - k.age / k.life})`;
+      ctx.fillRect(k.x, k.y, 1.3, 1.3);
+    }
+    burning = progress !== target || sparks.length ? requestAnimationFrame(tick) : 0;
+  };
+
+  const go = (to: number) => {
+    target = to;
+    if (still.matches) {
+      progress = to;
+      paint();
+      return;
+    }
+    if (!burning) {
+      last = performance.now();
+      burning = requestAnimationFrame(tick);
+    }
+  };
+
+  let touch = false;
+  burn.addEventListener("pointerdown", (e) => (touch = e.pointerType !== "mouse"));
+  burn.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && go(1));
+  burn.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && go(0));
+  burn.addEventListener("click", () => touch && go(target ? 0 : 1));
+  burn.addEventListener("focus", () => burn.matches(":focus-visible") && go(1));
+  burn.addEventListener("blur", () => go(0));
+  burn.addEventListener("keydown", (e) => e.key === "Escape" && go(0));
+  document.addEventListener("pointerdown", (e) => !burn.contains(e.target as Node) && go(0));
+
+  /* ---- embers rising from the title ---------------------------------- */
+  const sky = document.createElement("canvas");
+  sky.className = "embers";
+  sky.setAttribute("aria-hidden", "true");
+  hero.appendChild(sky);
+  const air = sky.getContext("2d")!;
+  let seeds: [number, number][] = [];
+  let embers: { x: number; y: number; vy: number; age: number; life: number; size: number; phase: number }[] = [];
+  let owed = 0;
+  let before = 0;
+  let visible = true;
+  const UP = 70;
+  const SIDE = 20;
+
+  const seed = () => {
+    const range = document.createRange();
+    range.selectNodeContents(title);
+    const text = range.getBoundingClientRect();
+    const base = hero.getBoundingClientRect();
+    const s = dpr();
+    const w = text.width + SIDE * 2;
+    const h = text.height + UP;
+    sky.style.cssText = `left:${text.left - base.left - SIDE}px;top:${text.top - base.top - UP}px;width:${w}px;height:${h}px`;
+    sky.width = Math.round(w * s);
+    sky.height = Math.round(h * s);
+    const mask = document.createElement("canvas");
+    mask.width = Math.round(w);
+    mask.height = Math.round(h);
+    const g = mask.getContext("2d")!;
+    g.fillStyle = "#fff";
+    drawText(g, title, new DOMRect(text.left - SIDE, text.top - UP), true);
+    const px = g.getImageData(0, 0, mask.width, mask.height).data;
+    seeds = [];
+    // Start embers on the upper edges of the letters only, so strokes stay clear.
+    for (let y = 1; y < mask.height; y++)
+      for (let x = 0; x < mask.width; x++)
+        if (px[(y * mask.width + x) * 4 + 3] > 128 && px[((y - 1) * mask.width + x) * 4 + 3] <= 128) seeds.push([x, y]);
+    embers = [];
+  };
+
+  const drift = (ms: number) => {
+    requestAnimationFrame(drift);
+    const dt = Math.min((ms - before) / 1000, 0.05);
+    before = ms;
+    const s = dpr();
+    air.setTransform(s, 0, 0, s, 0, 0);
+    air.clearRect(0, 0, sky.width, sky.height);
+    if (!visible || still.matches || !seeds.length) return;
+    // Fewer and smaller on phones, where the letters are small.
+    owed += dt * (small.matches ? 5 : 16);
+    while (owed >= 1) {
+      owed--;
+      const [x, y] = seeds[(Math.random() * seeds.length) | 0];
+      embers.push({
+        x, y, vy: 7 + Math.random() * 15, age: 0, life: 1.2 + Math.random() * 1.8,
+        size: (small.matches ? 0.5 : 0.7) + Math.random() * (small.matches ? 0.6 : 1), phase: Math.random() * 6.3,
+      });
+    }
+    air.globalCompositeOperation = "lighter";
+    embers = embers.filter((e) => (e.age += dt) < e.life);
+    for (const e of embers) {
+      const f = e.age / e.life;
+      e.y -= e.vy * dt;
+      e.x += Math.sin(e.age * 2.2 + e.phase) * 5 * dt;
+      air.fillStyle = `rgba(255,${Math.round(205 - 130 * f)},${Math.round(110 - 90 * f)},${Math.sin(Math.PI * Math.min(f * 1.15, 1)) * 0.85})`;
+      air.beginPath();
+      air.arc(e.x, e.y, e.size * (1 - f * 0.4), 0, 6.3);
+      air.fill();
+    }
+  };
+
+  /* ---- start and resize ---------------------------------------------- */
+  let width = 0;
+
+  const rebuild = async () => {
+    await Promise.all(
+      [title, latin, english].map((el) => {
+        const c = getComputedStyle(el);
+        return document.fonts.load(`${c.fontStyle} ${c.fontWeight} 20px ${c.fontFamily}`);
+      }),
+    );
+    await document.fonts.ready;
+    prepare();
+    paint();
+    seed();
+  };
+
+  new ResizeObserver(() => {
+    if (hero.clientWidth !== width) {
+      width = hero.clientWidth;
+      rebuild();
+    }
+  }).observe(hero);
+  new IntersectionObserver(([entry]) => (visible = entry.isIntersecting)).observe(hero);
+  requestAnimationFrame(drift);
+</script>
+
+<style is:global>
+  /* Warm glow that breathes slowly. The letters themselves stay crisp. */
+  html .lantern .lantern__title {
+    text-shadow: 0 0 6px rgba(255, 176, 80, 0.4), 0 0 26px rgba(255, 128, 34, 0.32);
+    animation: title-glow 6s ease-in-out infinite;
+  }
+  @keyframes title-glow {
+    50% { text-shadow: 0 0 8px rgba(255, 176, 80, 0.55), 0 0 38px rgba(255, 128, 34, 0.42); }
+  }
+  @media (max-width: 640px) {
+    html .lantern .lantern__title { animation: none; text-shadow: 0 0 10px rgba(255, 140, 50, 0.35); }
+  }
+
+  .lantern { position: relative; }
+  .embers { position: absolute; z-index: 2; pointer-events: none; }
+
+  .burn {
+    position: relative;
+    display: grid;
+    width: 100%;
+    padding: 0;
+    text-align: center;
+    font-family: var(--font-serif);
+    font-size: 1.3125rem;
+    line-height: 1.35;
+    cursor: help;
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media (max-width: 640px) {
+    .burn { font-size: 1.1875rem; }
+  }
+  /* Both lines share one cell, so nothing below moves when the words change. */
+  .burn span { grid-area: 1 / 1; text-wrap: balance; color: transparent; user-select: none; }
+  .burn__latin { font-style: italic; }
+  .burn canvas { position: absolute; left: -24px; top: -24px; max-width: none; pointer-events: none; }
+</style>

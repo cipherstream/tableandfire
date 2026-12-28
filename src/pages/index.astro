@@ -1,0 +1,65 @@
+---
+import LanternHero from "../components/LanternHero.astro";
+import NoteList from "../components/NoteList.astro";
+import PostCard from "../components/PostCard.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { BLOG, SITE } from "../config";
+import { getNotes } from "../utils/notes";
+import { getPublishedPosts } from "../utils/posts";
+
+const posts = (await getPublishedPosts()).slice(0, BLOG.postsOnHome);
+const notes = await getNotes();
+---
+
+<BaseLayout>
+  <LanternHero />
+
+  {
+    posts.length > 0 && (
+      <section class="section wrap">
+        <div class="latest__head">
+          <h2 class="eyebrow">Latest</h2>
+          <a class="latest__all label" href="/blog/">All posts →</a>
+        </div>
+        <div class="latest__list">
+          {posts.map((post) => <PostCard post={post} />)}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    notes.length > 0 && (
+      <section class="section wrap">
+        <div class="latest__head">
+          <h2 class="eyebrow">Notes</h2>
+          <a class="latest__all label" href="/notes/">All notes →</a>
+        </div>
+        <NoteList notes={notes.slice(0, 8)} />
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .latest__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-bottom: var(--space-6);
+    border-bottom: var(--rule-width) solid var(--color-rule);
+  }
+
+  .latest__all {
+    text-decoration: none;
+  }
+
+  .latest__all:hover {
+    color: var(--color-accent);
+  }
+
+  .latest__list :global(.post-card:last-child) {
+    border-bottom: none;
+  }
+</style>

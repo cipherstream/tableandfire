@@ -1,0 +1,27 @@
+Mazzaroth Window: data and credits
+
+Star positions and constellation line figures adapted from d3-celestial, subset and reformatted. Underlying star compilation: Anderson and Francis, XHIP (VizieR V/137D, 2012). Line figures are a drawing convention, not official constellation boundaries.
+https://github.com/ofrohn/d3-celestial/tree/master/data
+
+Copyright (c) 2015, Olaf Frohn
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+Representative location coordinates for browser time zones are from the public-domain IANA Time Zone Database (zone.tab and links).
+https://www.iana.org/time-zones
+
+Approximation: fixed J2000 star catalog positions and mean J2000 ecliptic. Browser clock (UTC approximates UT1); approximate local horizon at reference city, assuming no terrain or refraction. Stars still drawn in daylight, without Sun or planets. Chart is not an optical sky view.
+
+Place search: GeoNames cities500 gazetteer, admin1 codes and country names, adapted into a subset with rounded coordinates, downloaded 2026-12-28. Creative Commons Attribution 4.0 International. The search term and coordinates stay in the page; the browser downloads the same static city list for every place search. Device geolocation, if requested, is handled by the browser and its operating system.
+https://www.geonames.org/
+https://download.geonames.org/export/dump/readme.txt
+https://creativecommons.org/licenses/by/4.0/

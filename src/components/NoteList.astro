@@ -1,0 +1,35 @@
+---
+import { backlinks } from "../utils/vault";
+import type { Note } from "../utils/notes";
+
+interface Props { notes: Note[] }
+const { notes } = Astro.props;
+---
+
+<ul class="note-list">
+  {
+    notes.map((note) => {
+      const count = backlinks(`/notes/${note.id}/`).length;
+      return (
+        <li>
+          <a href={`/notes/${note.id}/`}>
+            <span>{note.data.title}</span>
+            <span class="label">{count} {count === 1 ? "link in" : "links in"}</span>
+          </a>
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .note-list { margin: 0; padding: 0; list-style: none; }
+  .note-list li { border-bottom: var(--rule-width) solid var(--color-rule); }
+  .note-list a {
+    display: flex; justify-content: space-between; align-items: baseline;
+    gap: var(--space-4); padding: var(--space-6) 0; font-size: var(--text-md);
+    text-decoration: none;
+  }
+  .note-list a:hover { color: var(--color-accent); }
+  .note-list .label { white-space: nowrap; }
+</style>
