@@ -1,0 +1,25 @@
+---
+import { backlinks } from "../utils/vault";
+
+interface Props { url: string }
+const links = backlinks(Astro.props.url);
+---
+
+{
+  links.length > 0 && (
+    <aside class="backlinks">
+      <p class="eyebrow">Linked from</p>
+      <ul>
+        {links.map((link) => <li><a href={link.url}>{link.name}</a></li>)}
+      </ul>
+    </aside>
+  )
+}
+
+<style>
+  .backlinks {
+    margin-top: var(--space-16);
+    padding-top: var(--space-6);
+    border-top: var(--rule-width) solid var(--color-rule);
+  }
+</style>
