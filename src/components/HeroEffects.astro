@@ -1,6 +1,5 @@
 ---
-// Home hero effects: Cinzel and EB Garamond on the home page, a warm title glow with
-// embers, and the Latin line burning into English on hover, focus or tap.
+// Home hero effects: a warm title glow with embers, and the Latin line burning into English on hover, focus or tap.
 import { VERSE } from "../config";
 
 const latin = `${VERSE.latin} — ${VERSE.reference}`;
@@ -272,14 +271,6 @@ const english = `${VERSE.english} — ${VERSE.reference}`;
 </script>
 
 <style is:global>
-  /* Home page only: it is the one page with the lantern hero. */
-  html:has(.lantern) { --font-serif: "EB Garamond", serif; }
-  html:has(.lantern) :is(.lantern__title, .brand__mark, .nav a, .eyebrow, .label, .site-footer__inner, h2, h3) {
-    font-family: "Cinzel", serif !important;
-    font-weight: 500 !important;
-  }
-  html:has(.lantern) :is(.nav a, .site-footer__inner) { font-size: 0.875rem; }
-
   /* Warm glow that breathes slowly. The letters themselves stay crisp. */
   html .lantern .lantern__title {
     text-shadow: 0 0 6px rgba(255, 176, 80, 0.4), 0 0 26px rgba(255, 128, 34, 0.32);
