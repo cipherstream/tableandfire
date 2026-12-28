@@ -1,6 +1,7 @@
 ---
 // Still life with lanterns. Only the two flames and their light move.
 import { SITE } from "../config";
+import HeroEffects from "./HeroEffects.astro";
 import Verse from "./Verse.astro";
 ---
 
@@ -21,11 +22,12 @@ import Verse from "./Verse.astro";
     <canvas aria-hidden="true"></canvas>
   </div>
 </section>
+<HeroEffects />
 
 <script>
   const hero = document.querySelector<HTMLElement>(".lantern");
   const img = hero?.querySelector("img");
-  const canvas = hero?.querySelector("canvas");
+  const canvas = hero?.querySelector<HTMLCanvasElement>(".lantern__frame canvas");
   const ctx = canvas?.getContext("2d");
 
   // Flame centre x, tip y and base y, as fractions of each picture.
