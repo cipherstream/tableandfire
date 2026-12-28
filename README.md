@@ -1,7 +1,8 @@
 # tableandfire
 
 Source for https://tableandfire.com. Write in Obsidian, push to GitHub, Cloudflare rebuilds the site.
-Astro 7 with the Sumi theme. The home page is the Mazzaroth window.
+Astro 7 with the Sumi theme. The home page is a still life of lanterns and books
+(`src/components/LanternHero.astro`). The Latin line under the title, and its English, are in `src/config.ts`.
 
 ## Publish from your Mac
 
@@ -48,5 +49,6 @@ preview. `wrangler.jsonc` runs `npm run build` and serves `dist/`.
 ## Credits and licenses
 
 - Theme: astro-sumi by kpab, MIT (`LICENSE-sumi.txt`). Fonts: SIL OFL (`public/fonts/LICENSE.txt`).
-- Star data and constellation lines: d3-celestial, BSD 3-Clause. Place names: GeoNames, CC BY 4.0.
+- Hero picture: generated with an AI image model and upscaled with Real-ESRGAN.
+- Unused since the lantern hero, still in `public/`: the Mazzaroth window. Star data and constellation lines: d3-celestial, BSD 3-Clause. Place names: GeoNames, CC BY 4.0.
   Full notices: `public/mazzaroth-credits.txt`. Keep that file with the site.
