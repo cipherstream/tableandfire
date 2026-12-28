@@ -133,7 +133,7 @@ import Verse from "./Verse.astro";
   .lantern__title {
     position: relative;
     z-index: 1;
-    padding: clamp(2.5rem, 6vw, 5rem) var(--gutter) 0;
+    padding: clamp(2.5rem, 11vw, 9rem) var(--gutter) 0;
     text-align: center;
     font-family: var(--font-mono);
     font-size: clamp(2rem, 5.6vw, 4.5rem);
@@ -157,7 +157,8 @@ import Verse from "./Verse.astro";
     position: relative;
     max-width: 1400px;
     margin: 0 auto;
-    margin-top: calc(-1 * min(8vw, 112px));
+    /* Pulls the dark top of the picture up behind the words. */
+    margin-top: calc(-1 * min(21.2vw - 3.5rem, 15rem));
   }
 
   .lantern__frame img {
@@ -175,8 +176,11 @@ import Verse from "./Verse.astro";
   }
 
   @media (max-width: 640px) {
+    .lantern__title {
+      padding-top: 4.5rem;
+    }
     .lantern__frame {
-      margin-top: -22vw;
+      margin-top: -38vw;
     }
   }
 </style>
