@@ -1,5 +1,6 @@
 ---
 import { SITE, SOCIAL } from "../config";
+import Verse from "./Verse.astro";
 
 const year = new Date().getFullYear();
 ---
@@ -7,10 +8,9 @@ const year = new Date().getFullYear();
 <footer class="site-footer">
   <div class="wrap site-footer__inner">
     <p class="site-footer__mark">
-      {SITE.title}{SITE.titleMark && <span> {SITE.titleMark}</span>} — {
-        SITE.tagline
-      }
+      {SITE.title}{SITE.titleMark && <span> {SITE.titleMark}</span>}
     </p>
+    <Verse id="verse-footer" up />
 
     <ul class="site-footer__social">
       {
@@ -49,6 +49,16 @@ const year = new Date().getFullYear();
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--color-fg-faint);
+  }
+
+  /* The verse keeps its own lower case, on a line of its own. */
+  .site-footer :global(.verse) {
+    order: -1;
+    flex-basis: 100%;
+    text-transform: none;
+    letter-spacing: normal;
+    font-family: var(--font-serif);
+    font-size: var(--text-sm);
   }
 
   .site-footer__social {
