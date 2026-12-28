@@ -218,3 +218,15 @@ hr {
   white-space: nowrap;
   border: 0;
 }
+
+/* Cinzel for the site name, menu, headings, small labels and footer. Code, table
+   headers, figure captions and page numbers keep the monospace. !important is
+   needed to outrank the theme's component styles. */
+:is(h1, h2, h3, h4, h5, h6, .brand__mark, .nav a, .eyebrow, .label, .site-footer__inner) {
+  font-family: var(--font-display) !important;
+  font-weight: 500 !important;
+}
+
+:is(.nav a, .site-footer__inner) {
+  font-size: 0.875rem !important;
+}

@@ -60,7 +60,8 @@
   --ink-accent: light-dark(var(--shu-500), var(--shu-400));
 
   /* ---- typography ---------------------------------------------------- */
-  --font-serif: "Source Serif 4", "Source Serif Pro", "Yu Mincho", YuMincho,
+  --font-display: "Cinzel", "EB Garamond", serif;
+  --font-serif: "EB Garamond", "Source Serif 4", "Source Serif Pro", "Yu Mincho", YuMincho,
     "Hiragino Mincho ProN", "Noto Serif JP", "Songti SC", serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo,
     Consolas, monospace;
