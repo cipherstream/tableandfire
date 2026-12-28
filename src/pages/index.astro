@@ -1,0 +1,103 @@
+---
+import NoteList from "../components/NoteList.astro";
+import PostCard from "../components/PostCard.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { BLOG, SITE } from "../config";
+import { getNotes } from "../utils/notes";
+import { getPublishedPosts } from "../utils/posts";
+
+const posts = (await getPublishedPosts()).slice(0, BLOG.postsOnHome);
+const notes = await getNotes();
+---
+
+<BaseLayout>
+  <link slot="head" rel="stylesheet" href="/mazzaroth.css" />
+
+  <section id="mazzaroth" aria-labelledby="mazzaroth-heading">
+    <div class="sky-hero">
+      <h1 class="sky-title">{SITE.title}</h1>
+      <p class="sky-sub">{SITE.tagline}</p>
+    </div>
+    <div class="sky-chart">
+      <canvas id="mazzaroth-chart" aria-hidden="true"></canvas>
+      <canvas id="mazzaroth-trace" aria-hidden="true"></canvas>
+      <p id="mazzaroth-state" class="sky-status">Loading star chart…</p>
+      <noscript><p>This star chart uses JavaScript and your device clock.</p></noscript>
+    </div>
+    <div class="sky-caption">
+      <div>
+        <h2 id="mazzaroth-heading">Mazzaroth window</h2>
+        <p id="mazzaroth-view">A chart of the sky along the Sun’s path.</p>
+      </div>
+      <a href="/mazzaroth-credits.txt">Data &amp; notes</a>
+    </div>
+    <details class="sky-location">
+      <summary>Change location</summary>
+      <form id="sky-place-form" autocomplete="off">
+        <label for="sky-place">Place name or latitude, longitude</label>
+        <div class="sky-place-actions">
+          <input id="sky-place" type="search" placeholder="e.g. Austin, TX" maxlength="110" required />
+          <button type="submit">Find place</button>
+          <button id="sky-device" type="button">Use my location</button>
+          <button id="sky-reset" type="button" hidden>Use time zone</button>
+        </div>
+      </form>
+      <p id="sky-place-feedback" role="status"></p>
+      <ul id="sky-place-results" hidden aria-label="Matching places"></ul>
+      <p class="sky-location-note">
+        Place names are matched in your browser using a GeoNames list. Neither your search nor
+        your coordinates are sent to this site. Location choices reset on reload.
+      </p>
+    </details>
+  </section>
+  <script is:inline type="module" src="/mazzaroth.js"></script>
+
+  {
+    posts.length > 0 && (
+      <section class="section wrap">
+        <div class="latest__head">
+          <h2 class="eyebrow">Latest</h2>
+          <a class="latest__all label" href="/blog/">All posts →</a>
+        </div>
+        <div class="latest__list">
+          {posts.map((post) => <PostCard post={post} />)}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    notes.length > 0 && (
+      <section class="section wrap">
+        <div class="latest__head">
+          <h2 class="eyebrow">Notes</h2>
+          <a class="latest__all label" href="/notes/">All notes →</a>
+        </div>
+        <NoteList notes={notes.slice(0, 8)} />
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .latest__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-bottom: var(--space-6);
+    border-bottom: var(--rule-width) solid var(--color-rule);
+  }
+
+  .latest__all {
+    text-decoration: none;
+  }
+
+  .latest__all:hover {
+    color: var(--color-accent);
+  }
+
+  .latest__list :global(.post-card:last-child) {
+    border-bottom: none;
+  }
+</style>
