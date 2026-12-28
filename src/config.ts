@@ -16,14 +16,27 @@ export interface SocialLink {
   href: string;
 }
 
+// Proverbs 4:7, Vulgate, with the Douay-Rheims English shown on hover or tap.
+const VERSE = {
+  latin:
+    "principium sapientiae posside sapientiam et in omni possessione tua adquire prudentiam",
+  reference: "Proverbs 4:7",
+  english:
+    "The beginning of wisdom, get wisdom, and with all thy possession purchase prudence.",
+  translation: "Douay-Rheims",
+} as const;
+
+const TAGLINE = `${VERSE.latin} — ${VERSE.reference}`;
+
+export { VERSE };
+
 export const SITE = {
   /** Absolute origin of the deployed site. No trailing slash. */
   url: process.env.SITE_URL ?? "https://tableandfire.com",
   title: "Table and Fire",
   titleMark: "",
-  tagline: "A window on the ecliptic.",
-  description:
-    "Table and Fire. Posts and notes beneath a window on the ecliptic.",
+  tagline: TAGLINE,
+  description: `Table and Fire. ${TAGLINE}`,
   lang: "en",
   locale: "en_US",
   defaultOgImage: "/og-default.png",
