@@ -48,6 +48,12 @@ A single Return does not start a new line on the site. Leave a blank line betwee
 The Cloudflare Worker `tableandfire` builds on every push. `main` goes live; other branches get a
 preview. `wrangler.jsonc` runs `npm run build` and serves `dist/`.
 
+## Checks
+
+`.github/workflows/imac-checks.yml` type-checks and builds `main` on a self-hosted Intel iMac
+runner (label `tableandfire-imac`): on every push to `main`, Mondays, and by hand from the
+Actions tab. It never runs pull request code. Pull requests get the Cloudflare preview build.
+
 ## Credits and licenses
 
 - Theme: astro-sumi by kpab, MIT (`LICENSE-sumi.txt`). Fonts: SIL OFL (`public/fonts/LICENSE.txt`).
