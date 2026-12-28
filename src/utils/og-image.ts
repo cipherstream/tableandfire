@@ -76,7 +76,7 @@ export async function renderOgImage(options: OgOptions): Promise<Buffer> {
 
       node("div", { display: "flex", flexDirection: "column", gap: 40 }, [
         text(title, {
-          fontSize: title.length > 46 ? 56 : 68,
+          fontSize: title.length > 90 ? 40 : title.length > 46 ? 56 : 68,
           lineHeight: 1.18,
           letterSpacing: "-0.01em",
         }),
