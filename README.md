@@ -38,6 +38,14 @@ Keep private writing in another vault.
 
 A single Return does not start a new line on the site. Leave a blank line between paragraphs.
 
+## Shared Python troubleshooting page
+
+`vault/notes/python-troubleshooting.md` is the one troubleshooting page for every
+course: https://tableandfire.com/notes/python-troubleshooting/. Any course that
+has Python setup or dependencies links to it from its Python section. Fix or add
+problems there, not in the course repositories. Keep the file name, so the links
+keep working.
+
 ## Develop locally (optional)
 
     npm ci
